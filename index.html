@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lh2 { margin-top: 30px; }
+    ang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Costos y Utilidades</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    label { display: block; margin-top: 5px; }
+    input { margin-bottom: 5px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 4px; font-size: 12px; }
+    th { background: #eee; }
+    .section { border: 1px solid #ddd; padding: 10px; margin-bottom: 20px; }
+    .row { display: flex; gap: 20px; flex-wrap: wrap; }
+    .col { flex: 1 1 300px; }
+    button { margin-top: 5px; }
+  </style>
+</head>
+<body>
+
+  <h1>Aplicativo de Costos y Utilidades</h1>
+
+  <!-- ================== PRODUCTOS ================== -->
+  <div class="section">
+    <h2>1. Administración de Productos</h2>
+    <div class="row">
+      <div class="col">
+        <h3>Formulario Producto</h3>
+        <label>Código Producto:
+          <input type="text" id="p_codigo">
+        </label>
+        <label>Nombre Producto:
+          <input type="text" id="p_nombre">
+        </label>
+        <label>Precio Venta:
+          <input type="number" id="p_precio" step="0.01">
+        </label>
+        <label>Costo (unitario):
+        <input type="number" id="p_costo_unit" step="0.01">
+        </label>
+        <label>Empaque (unitario):
+        <input type="number" id="p_empaque_unit" step="0.01">
+        </label>
+        <label>Energía (unitario):
+        <input type="number" id="p_energia_unit" step="0.01">
+        </label>
+        <label>Mano Obra (unitario):
+        <input type="number" id="p_mano_obra_unit" step="0.01">
+        </label>
+        <label>Transporte (unitario):
+        <input type="number" id="p_transporte_unit" step="0.01">
+        </label>
+        <label>Utilidad (unitario):
+        <input type="number" id="p_utilidad_unit" step="0.01">
+        </label>
+
+        <button onclick="guardarProducto()">Guardar / Actualizar Producto</button>
+        <button onclick="limpiarFormularioProducto()">Limpiar</button>
+      </div>
+
+      <div class="col">
+        <h3>Productos Registrados</h3>
+        <table id="tabla_productos">
+          <thead>
+            <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Costo</th>
+            <th>Empaque</th>
+            <th>Energía</th>
+            <th>Mano Obra</th>
+            <th>Transporte</th>
+            <th>Utilidad</th>
+            <th>Acción</th>
+
+
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================== MOVIMIENTOS ================== -->
+  <div class="section">
+    <h2>2. Registro de Movimientos</h2>
+    <div class="row">
+      <div class="col">
+        <h3>Formulario Movimiento</h3>
+        
+        <label>Fecha del movimiento:</label>
+        
+        <input type="datetime-local" id="m_fecha" onchange="validarFechaMovimiento()">
+
+
+        <div style="margin-top: 5px;">
+        <button type="button" onclick="ponerHoy()">Hoy</button>
+        <button type="button" onclick="ponerAyer()">Ayer</button>
+        </div>
+
+        <label>Código Producto:
+          <input type="text" id="m_codigo" onblur="cargarProductoEnMovimiento()">
+        </label>
+        <label>Nombre Producto:
+          <input type="text" id="m_nombre" readonly>
+        </label>
+        <label>Unidades Vendidas:
+          <input type="number" id="m_unidades" step="1">
+        </label>
+        <label>Precio Venta Actual:
+          <input type="number" id="m_precio_actual" step="0.01" readonly>
+        </label>
+        <label>¿Cambiar Precio de Venta?
+          <select id="m_cambiar_precio" onchange="toggleNuevoPrecio()">
+            <option value="no">No</option>
+            <option value="si">Sí</option>
+          </select>
+        </label>
+        <label>Nuevo Precio Venta:
+          <input type="number" id="m_precio_nuevo" step="0.01" disabled>
+        </label>
+        <button onclick="registrarMovimiento()">Registrar Movimiento</button>
+      </div>
+
+      <div class="col">
+       <h3>Movimientos Registrados (últimos)</h3>
+
+            <button onclick="inicializarMovimientos()">Inicializar</button>
+            <button onclick="eliminarTodosLosMovimientos()">Eliminar Todos</button>
+
+            <table id="tabla_movimientos">
+            <thead>
+                <tr>
+                <th>Fecha</th>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Unid.</th>
+                <th>Precio</th>
+                <th>Precio Total</th>
+                <th>Costo</th>
+                <th>Empaque</th>
+                <th>Energía</th>
+                <th>Mano Obra</th>
+                <th>Transporte</th>
+                <th>Utilidad</th>
+                <th>CostosVenta</th>
+                <th>UtilidadTotal</th>
+                <th>Acción</th>
+                </tr>
+            </thead>
+
+
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================== REPORTES ================== -->
+  <div class="section">
+    <h2>3. Reporte por Fechas</h2>
+    <label>Fecha inicial:
+      <input type="date" id="r_fecha_ini">
+    </label>
+    <label>Fecha final:
+      <input type="date" id="r_fecha_fin">
+    </label>
+    <button onclick="generarReporte()">Generar Reporte</button>
+
+    <h3>Detalle</h3>
+    <table id="tabla_reporte">
+        <thead>
+            <tr>
+            <th>Fecha</th>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Unid.</th>
+            <th>Precio</th>
+            <th>Costo</th>
+            <th>Empaque</th>
+            <th>Energía</th>
+            <th>Mano Obra</th>
+            <th>Transporte</th>
+            <th>Utilidad</th>
+            <th>CostosVenta</th>
+            <th>UtilidadTotal</th>
+            </tr>
+        </thead>
+
+      <tbody></tbody>
+    </table>
+
+    <h3>Totales</h3>
+    <p>Total CostosDeVenta: <span id="total_costos">0</span></p>
+    <p>Total UtilidadTotal: <span id="total_utilidad">0</span></p>
+  </div>
+
+  <script>
+
+    function eliminarTodosLosMovimientos() {
+        if (confirm("¿Seguro que deseas eliminar TODOS los movimientos?")) {
+            localStorage.setItem('movimientos', JSON.stringify([]));
+            cargarTablaMovimientos();
+            alert("Todos los movimientos han sido eliminados.");
+        }
+    }
+
+
+    function inicializarMovimientos() {
+        if (!localStorage.getItem('movimientos')) {
+            localStorage.setItem('movimientos', JSON.stringify([]));
+            alert("Movimientos inicializados (vacíos).");
+        } else {
+            alert("Ya existe una lista de movimientos.");
+        }
+    }
+
+     
+     function formatoDinero(valor) {
+        return "$" + valor.toLocaleString("en-US", { 
+        minimumFractionDigits: 0, 
+        maximumFractionDigits: 0 
+    });
+    }
+
+    
+    // ======== UTILIDADES LOCALSTORAGE ========
+    //function getProductos() {
+  //    return JSON.parse(localStorage.getItem('productos') || '[]');
+  //  }
+     function getProductos() {
+        return JSON.parse(localStorage.getItem('productos')) || []; 
+    }
+
+    function setProductos(lista) {
+      localStorage.setItem('productos', JSON.stringify(lista));
+    }
+    function getMovimientos() {
+      return JSON.parse(localStorage.getItem('movimientos') || '[]');
+    }
+    function setMovimientos(lista) {
+      localStorage.setItem('movimientos', JSON.stringify(lista));
+    }
+
+    // ======== PRODUCTOS ========
+function guardarProducto() {
+  const codigo = document.getElementById('p_codigo').value.trim();
+  if (!codigo) { 
+    alert('Código requerido'); 
+    return; 
+  }
+
+  const producto = {
+    codigo: codigo,
+    nombre: document.getElementById('p_nombre').value.trim(),
+    precio_venta: parseFloat(document.getElementById('p_precio').value) || 0,
+
+    // NUEVOS CAMPOS UNITARIOS
+    costo_unit: parseFloat(document.getElementById('p_costo_unit').value) || 0,
+    empaque_unit: parseFloat(document.getElementById('p_empaque_unit').value) || 0,
+    energia_unit: parseFloat(document.getElementById('p_energia_unit').value) || 0,
+    mano_obra_unit: parseFloat(document.getElementById('p_mano_obra_unit').value) || 0,
+    transporte_unit: parseFloat(document.getElementById('p_transporte_unit').value) || 0,
+    utilidad_unit: parseFloat(document.getElementById('p_utilidad_unit').value) || 0
+  };
+
+  let productos = getProductos();
+  const idx = productos.findIndex(p => p.codigo === codigo);
+
+  if (idx >= 0) {
+    productos[idx] = producto; // actualizar
+  } else {
+    productos.push(producto); // crear nuevo
+  }
+
+  setProductos(productos);
+  cargarTablaProductos();
+  alert('Producto guardado correctamente');
+}
+
+
+
+   function limpiarFormularioProducto() {
+  [
+    'p_codigo',
+    'p_nombre',
+    'p_precio',
+    'p_costo_unit',
+    'p_empaque_unit',
+    'p_energia_unit',
+    'p_mano_obra_unit',
+    'p_transporte_unit',
+    'p_utilidad_unit'
+  ].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+
+
+    function cargarTablaProductos() {
+      const tbody = document.querySelector('#tabla_productos tbody');
+      tbody.innerHTML = '';
+      const productos = getProductos();
+      productos.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+        <td>${p.codigo}</td>
+        <td>${p.nombre}</td>
+        <td>${formatoDinero(p.precio_venta)}</td>
+        <td>${formatoDinero(p.costo_unit)}</td>
+        <td>${formatoDinero(p.empaque_unit)}</td>
+        <td>${formatoDinero(p.energia_unit)}</td>
+        <td>${formatoDinero(p.mano_obra_unit)}</td>
+        <td>${formatoDinero(p.transporte_unit)}</td>
+        <td>${formatoDinero(p.utilidad_unit)}</td>
+        <td>
+            <button onclick="editarProducto('${p.codigo}')">Editar</button>
+            <button onclick="eliminarProducto('${p.codigo}')">X</button>
+        </td>
+`;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+function editarProducto(codigo) {
+  const productos = getProductos();
+  const p = productos.find(x => x.codigo === codigo);
+  if (!p) return;
+
+  document.getElementById('p_codigo').value = p.codigo;
+  document.getElementById('p_nombre').value = p.nombre;
+  document.getElementById('p_precio').value = p.precio_venta;
+
+  document.getElementById('p_costo_unit').value = p.costo_unit;
+  document.getElementById('p_empaque_unit').value = p.empaque_unit;
+  document.getElementById('p_energia_unit').value = p.energia_unit;
+  document.getElementById('p_mano_obra_unit').value = p.mano_obra_unit;
+  document.getElementById('p_transporte_unit').value = p.transporte_unit;
+  document.getElementById('p_utilidad_unit').value = p.utilidad_unit;
+}
+
+
+
+
+    function eliminarProducto(codigo) {
+      if (!confirm('¿Eliminar producto?')) return;
+      let productos = getProductos();
+      productos = productos.filter(p => p.codigo !== codigo);
+      setProductos(productos);
+      cargarTablaProductos();
+    }
+
+    // ======== MOVIMIENTOS ========
+    function cargarProductoEnMovimiento() {
+      const codigo = document.getElementById('m_codigo').value.trim();
+      const productos = getProductos();
+      const p = productos.find(x => x.codigo === codigo);
+      if (!p) {
+        document.getElementById('m_nombre').value = '';
+        document.getElementById('m_precio_actual').value = '';
+        alert('Producto no encontrado');
+        return;
+      }
+      document.getElementById('m_nombre').value = p.nombre;
+      document.getElementById('m_precio_actual').value = p.precio_venta;
+    }
+
+    function toggleNuevoPrecio() {
+      const sel = document.getElementById('m_cambiar_precio').value;
+      const input = document.getElementById('m_precio_nuevo');
+      input.disabled = (sel === 'no');
+      if (sel === 'no') input.value = '';
+    }
+
+// remplazo 
+
+function registrarMovimiento() {
+  const codigo = document.getElementById('m_codigo').value.trim();
+  const unidades = parseFloat(document.getElementById('m_unidades').value) || 0;
+
+  if (!codigo || unidades <= 0) {
+    alert("Código y unidades requeridos");
+    return;
+  }
+
+  const productos = getProductos();
+  const p = productos.find(x => x.codigo === codigo);
+  if (!p) {
+    alert("Producto no encontrado");
+    return;
+  }
+
+  // FECHA DEL MOVIMIENTO
+  let fechaMovimiento = document.getElementById('m_fecha')?.value;
+  if (!fechaMovimiento) {
+    fechaMovimiento = new Date().toISOString();
+  } else {
+    fechaMovimiento = new Date(fechaMovimiento).toISOString();
+  }
+
+  // Precio actual o nuevo
+  let precio_venta = parseFloat(document.getElementById('m_precio_actual').value) || 0;
+  if (document.getElementById('m_cambiar_precio').value === "si") {
+    precio_venta = parseFloat(document.getElementById('m_precio_nuevo').value) || precio_venta;
+  }
+
+  // COSTOS UNITARIOS * UNIDADES
+  const costo = p.costo_unit * unidades;
+  const empaque = p.empaque_unit * unidades;
+  const energia = p.energia_unit * unidades;
+  const mano_obra = p.mano_obra_unit * unidades;
+  const transporte = p.transporte_unit * unidades;
+  const utilidad = p.utilidad_unit * unidades;
+
+  // SUMAS
+  const costos_de_venta = costo + empaque + energia;
+  const utilidad_total = mano_obra + transporte + utilidad;
+
+  const movimiento = {
+    fecha: fechaMovimiento,
+    codigo: p.codigo,
+    nombre: p.nombre,
+    unidades: unidades,
+    precio_venta: precio_venta,
+    precio_total: precio_venta * unidades,
+
+    costo: costo,
+    empaque: empaque,
+    energia: energia,
+    mano_obra: mano_obra,
+    transporte: transporte,
+    utilidad: utilidad,
+
+    costos_de_venta: costos_de_venta,
+    utilidad_total: utilidad_total
+  };
+
+  let movimientos = getMovimientos();
+  movimientos.push(movimiento);
+  setMovimientos(movimientos);
+
+  cargarTablaMovimientos();
+  alert("Movimiento registrado correctamente");
+}
+
+
+
+    
+function cargarTablaMovimientos() {
+  const tbody = document.querySelector('#tabla_movimientos tbody');
+  tbody.innerHTML = '';
+
+  const movimientos = getMovimientos().slice().reverse();
+
+  movimientos.forEach((m, index) => {
+    const fecha = m.fecha.substring(0,10) + ' ' + m.fecha.substring(11,19);
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${fecha}</td>
+      <td>${m.codigo}</td>
+      <td>${m.nombre}</td>
+      <td>${m.unidades}</td>
+
+      <!-- Precio unitario -->
+      <td>${formatoDinero(m.precio_venta)}</td>
+
+      <!-- Precio total = unidades × precio unitario -->
+      <td>${formatoDinero(m.unidades * m.precio_venta)}</td>
+
+      <!-- Costos reales -->
+      <td>${formatoDinero(m.costo)}</td>
+      <td>${formatoDinero(m.empaque)}</td>
+      <td>${formatoDinero(m.energia)}</td>
+      <td>${formatoDinero(m.mano_obra)}</td>
+      <td>${formatoDinero(m.transporte)}</td>
+      <td>${formatoDinero(m.utilidad)}</td>
+
+      <!-- Totales -->
+      <td>${formatoDinero(m.costos_de_venta)}</td>
+      <td>${formatoDinero(m.utilidad_total)}</td>
+
+      <td>
+        <button onclick="editarMovimiento(${movimientos.length - 1 - index})">Editar</button>
+        <button onclick="eliminarMovimiento(${movimientos.length - 1 - index})">X</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+
+function eliminarMovimiento(index) {
+  if (!confirm("¿Eliminar este movimiento?")) return;
+
+  let movimientos = getMovimientos();
+  movimientos.splice(index, 1); // elimina 1 elemento en la posición index
+  setMovimientos(movimientos);
+
+  cargarTablaMovimientos();
+  alert("Movimiento eliminado");
+}
+
+function editarMovimiento(index) {
+  const movimientos = getMovimientos();
+  const m = movimientos[index];
+
+  document.getElementById('m_codigo').value = m.codigo;
+  document.getElementById('m_nombre').value = m.nombre;
+  document.getElementById('m_unidades').value = m.unidades;
+  document.getElementById('m_precio_actual').value = m.precio_venta;
+
+  document.getElementById('m_cambiar_precio').value = "si";
+  document.getElementById('m_precio_nuevo').disabled = false;
+  document.getElementById('m_precio_nuevo').value = m.precio_venta;
+
+  // Guardamos el índice para saber cuál editar
+  localStorage.setItem("mov_edit_index", index);
+
+  alert("Movimiento cargado para edición. Modifique y vuelva a registrar.");
+}
+
+    // ======== REPORTES ========
+    function generarReporte() {
+  const ini = document.getElementById('r_fecha_ini').value;
+  const fin = document.getElementById('r_fecha_fin').value;
+  if (!ini || !fin) { alert('Seleccione ambas fechas'); return; }
+
+  const fechaIni = new Date(ini + 'T00:00:00');
+  const fechaFin = new Date(fin + 'T23:59:59');
+
+  const movimientos = getMovimientos().filter(m => {
+    const f = new Date(m.fecha);
+    return f >= fechaIni && f <= fechaFin;
+  });
+
+  const tbody = document.querySelector('#tabla_reporte tbody');
+  tbody.innerHTML = '';
+
+  let totalCostos = 0;
+  let totalUtilidad = 0;
+
+  movimientos.forEach(m => {
+    const fecha = m.fecha.substring(0,10) + ' ' + m.fecha.substring(11,19);
+    const tr = document.createElement('tr');
+
+    tr.innerHTML = `
+      <td>${fecha}</td>
+      <td>${m.codigo}</td>
+      <td>${m.nombre}</td>
+      <td>${m.unidades}</td>
+
+      <td>${formatoDinero(m.precio_venta)}</td>
+      <td>${formatoDinero(m.costo)}</td>
+      <td>${formatoDinero(m.empaque)}</td>
+      <td>${formatoDinero(m.energia)}</td>
+      <td>${formatoDinero(m.mano_obra)}</td>
+      <td>${formatoDinero(m.transporte)}</td>
+      <td>${formatoDinero(m.utilidad)}</td>
+
+      <td>${formatoDinero(m.costos_de_venta)}</td>
+      <td>${formatoDinero(m.utilidad_total)}</td>
+    `;
+
+    tbody.appendChild(tr);
+
+    totalCostos += m.costos_de_venta;
+    totalUtilidad += m.utilidad_total;
+  });
+
+  document.getElementById('total_costos').textContent = formatoDinero(totalCostos);
+  document.getElementById('total_utilidad').textContent = formatoDinero(totalUtilidad);
+}
+
+
+    // ======== INICIALIZACIÓN ========
+    window.onload = function() {
+      cargarTablaProductos();
+      cargarTablaMovimientos();
+    };
+
+       // ======== Funciones Fecha ========
+    function ponerHoy() {
+  const ahora = new Date();
+  document.getElementById('m_fecha').value = ahora.toISOString().slice(0,16);
+}
+
+function ponerAyer() {
+  const ayer = new Date(Date.now() - 86400000);
+  document.getElementById('m_fecha').value = ayer.toISOString().slice(0,16);
+}
+
+function validarFechaMovimiento() {
+  const campo = document.getElementById('m_fecha');
+  const fecha = new Date(campo.value);
+  const ahora = new Date();
+
+  if (fecha > ahora) {
+    alert("La fecha no puede ser futura.");
+    campo.value = ahora.toISOString().slice(0,16);
+  }
+}
+
+
+  </script>
+</body>
+</html>
